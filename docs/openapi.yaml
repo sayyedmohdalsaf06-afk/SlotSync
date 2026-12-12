@@ -9,7 +9,61 @@ servers:
 paths:
   /auth/register:
     post:
-      summary: Register and sign in
+      summary: Send a verification code
+      responses:
+        '202':
+          description: Send a verification code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: email_in_use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+  /auth/verify:
+    post:
+      summary: Activate the account and sign in
       responses:
         '201':
           description: Created
@@ -36,7 +90,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '422':
-          description: invalid_input
+          description: invalid_input invalid_code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: rate_limited
           content:
             application/json:
               schema:
@@ -60,7 +120,171 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Credentials'
+              $ref: '#/components/schemas/Verify'
+  /auth/google:
+    post:
+      summary: Verify a Google ID token and sign in
+      responses:
+        '200':
+          description: Verify a Google ID token and sign in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          headers:
+            Set-Cookie:
+              description: Set or clear the signed session cookie.
+              schema:
+                type: string
+                minLength: 1
+        '401':
+          description: invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: use_original_sign_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Google'
+  /auth/password/forgot:
+    post:
+      summary: Request a reset code
+      responses:
+        '202':
+          description: Request a reset code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetRequest'
+  /auth/password/reset:
+    post:
+      summary: Change password and clear session cookie
+      responses:
+        '204':
+          description: Change password and clear session cookie
+          headers:
+            Set-Cookie:
+              description: Set or clear the signed session cookie.
+              schema:
+                type: string
+                minLength: 1
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input invalid_code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reset'
   /auth/login:
     post:
       summary: Sign in
@@ -91,6 +315,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '422':
           description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: rate_limited
           content:
             application/json:
               schema:
@@ -477,6 +707,89 @@ components:
       in: cookie
       name: slotsync_session
   schemas:
+    Registration:
+      type: object
+      required:
+      - name
+      - email
+      - password
+      properties:
+        name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+      additionalProperties: false
+    Challenge:
+      type: object
+      required:
+      - challenge_id
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+      additionalProperties: false
+    Verify:
+      type: object
+      required:
+      - challenge_id
+      - code
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+      additionalProperties: false
+    ResetRequest:
+      type: object
+      required:
+      - email
+      properties:
+        email:
+          type: string
+          format: email
+      additionalProperties: false
+    Reset:
+      type: object
+      required:
+      - challenge_id
+      - code
+      - new_password
+      properties:
+        challenge_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+        new_password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+      additionalProperties: false
+    Google:
+      type: object
+      required:
+      - credential
+      properties:
+        credential:
+          type: string
+          minLength: 1
+          writeOnly: true
+      additionalProperties: false
     Credentials:
       type: object
       required:
@@ -497,6 +810,7 @@ components:
       required:
       - id
       - email
+      - name
       properties:
         id:
           type: integer
@@ -504,6 +818,9 @@ components:
         email:
           type: string
           format: email
+        name:
+          type: string
+          minLength: 1
       additionalProperties: false
     Workshop:
       type: object
@@ -665,10 +982,13 @@ components:
           - workshop_closed
           - hold_exists
           - already_booked
+          - use_original_sign_in
           - hold_expired
           - hold_released
           - invalid_input
+          - invalid_code
           - temporarily_unavailable
+          - rate_limited
         message:
           type: string
           minLength: 1

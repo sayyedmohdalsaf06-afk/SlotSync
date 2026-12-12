@@ -13,7 +13,7 @@ The first demo should answer one question. Can two people try for the same seat 
 | 12 Dec · Scope and design | Review the [booking rules](PRD.md#booking-rules). Choose the language and framework. Sketch the screens, database tables and requests to hold, release and confirm a seat. | Walk through the B12 example on paper, including what happens at 10:05. Identify exactly where the database prevents a second claim. |
 | 13 Dec · Booking logic | Set up the app and PostgreSQL locally. Load a sample workshop and test accounts. Build the hold, release, expiry and confirmation operations. | Run two simultaneous requests against a real database. Check that one succeeds and that a repeated confirmation returns the same reference. |
 | 14 Dec · Working demo | Connect sign-in, the workshop page, seat selection, countdown and confirmation. Show the saved booking. | Run the two-window demo below from a fresh setup. |
-| Before calling V1 complete | Finish registration, workshop browsing and booking history. Automate all seven [release checks](PRD.md#seven-checks-before-release). Write setup and test instructions. | A new contributor can start the app, run the tests and repeat the demo without help. |
+| Before calling V1 complete | Finish verified email signup, Google Sign-In, password recovery, workshop browsing and booking history. Automate all seven [release checks](PRD.md#seven-checks-before-release). Write setup and test instructions. | A new contributor can start the app, run the tests and repeat the demo without help. |
 
 If time gets tight, keep the demo to one workshop and two test accounts. Keep the simultaneous booking test even if the interface has to stay simple.
 
@@ -30,7 +30,7 @@ This demo checks what a student sees when a page is out of date. The automated t
 
 Keep accounts, workshops and bookings in separate parts of one application. This is a **modular monolith**. It lets us run one app locally and change the booking logic without scattering it across services.
 
-Use PostgreSQL as the authority on who owns a seat. A page can be seconds out of date. The database must check availability and record the claim as one operation. During design, we’ll decide how to enforce both the seat limit and the student limit when requests overlap.
+Use PostgreSQL as the authority on who owns a seat. A page can be seconds out of date. The database must check availability and record the claim as one operation. The [database design](DATABASE_DESIGN.md) explains how both limits work.
 
 ## After V1
 

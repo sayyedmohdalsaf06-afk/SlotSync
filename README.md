@@ -21,3 +21,11 @@ That’s the first scenario we’ll build and test.
 - [API design](docs/API_DESIGN.md) · Follow a complete request and response, or inspect the [OpenAPI contract](docs/openapi.yaml).
 - [Screen wireframes](docs/UI_UX.md) · From browsing workshops to a saved receipt.
 - [Low-level design](docs/LOW_LEVEL_DESIGN.md) · See how two simultaneous requests for B12 are resolved.
+
+## Start building
+
+1. [Development plan](docs/DEVELOPMENT_PLAN.md) · Three batches from a clean database to a tested release.
+2. [Project structure](docs/PROJECT_STRUCTURE.md) · Where each feature belongs and how to review changes.
+3. [Test plan](docs/TESTING.md) · Account checks, booking races and the two-browser demo.
+
+V1 plans email verification, password recovery and Google Sign-In. The repository currently contains design documents and a reference schema. The application has yet to be built.

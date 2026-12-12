@@ -21,6 +21,7 @@ We'll keep these three parts in one Python application. Accounts identifies the 
 | Python, FastAPI and Pydantic | Handle requests, check inputs and generate an interactive API reference. |
 | PostgreSQL | Store seats, deadlines and bookings. Protect competing updates with row locks and unique constraints. |
 | SQLAlchemy and Alembic | Group database changes into transactions and keep a versioned record of table changes. |
+| Google Identity Services and email delivery | Verify Google identity on the server. Send short-lived codes for signup and password recovery. |
 | PyJWT and Argon2id | Verify short-lived sign-in tokens and hash passwords. Derive the student ID from the verified token. |
 | pytest and HTTPX | Exercise the API against a separate PostgreSQL test database, including simultaneous requests. |
 

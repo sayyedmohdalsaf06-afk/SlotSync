@@ -10,7 +10,11 @@ All paths below start with `/api/v1`. Send JSON when a request has a body. Lists
 
 | Method and path | Who | Request and result |
 | --- | --- | --- |
-| `POST /auth/register` | Anyone | Send email and password. Return 201 with the account and sign in. |
+| `POST /auth/register` | Anyone | Send name, email and password. Return 202 with a challenge ID. |
+| `POST /auth/verify` | Anyone | Send challenge ID and signup code. Return 201 with the verified account and set the session cookie. |
+| `POST /auth/google` | Anyone | Send the Google ID token as `credential`. Return 200 with the account and set the session cookie. |
+| `POST /auth/password/forgot` | Anyone | Send email. Return 202 with a challenge ID regardless of account eligibility. |
+| `POST /auth/password/reset` | Anyone | Send challenge ID, reset code and new password. Return 204, invalidate old sessions and clear the cookie. |
 | `POST /auth/login` | Anyone | Send email and password. Return 200 with the account and set the session cookie. |
 | `GET /auth/me` | Signed in | Return 200 with the current account after a page refresh. |
 | `POST /auth/logout` | Anyone | Clear the cookie and return 204 with no body, even if already signed out. |
@@ -21,6 +25,12 @@ All paths below start with `/api/v1`. Send JSON when a request has a body. Lists
 | `POST /holds/{hold_id}/confirm` | Owner | No body. Return 200 with the booking, including on a retry. |
 | `DELETE /holds/{hold_id}` | Owner | Return 204 after release or if already released or expired. A confirmed booking is final. |
 | `GET /me/bookings` | Signed in | Return 200 with confirmed bookings, newest confirmation first. |
+
+## Email verification
+
+A 202 response looks like `{"challenge_id":"084276fa-fa36-44e4-a901-b8e7b584e641"}`. Keep the ID in the current form. Submit it with `code` as a six-character string so leading zeros survive. Reset also requires `new_password`. New passwords must be 12–128 characters. An account response contains only `id`, `name` and `email`.
+
+To resend, repeat registration or the forgot-password request after 60 seconds and replace the challenge ID. A successful resend invalidates the previous code. An ineligible reset returns an unrelated random ID without sending mail. See [account rules](LOW_LEVEL_DESIGN.md#account-rules).
 
 ## Walk through B12
 
@@ -73,13 +83,16 @@ Kabir requests B12 from a stale page. He gets 409. The client uses the stable er
 | 409 | `email_in_use` | Offer sign-in. |
 | 409 | `seat_unavailable`, `workshop_closed` | Refresh availability or return to upcoming workshops. |
 | 409 | `hold_exists`, `already_booked` | Open the existing hold or My bookings. |
+| 409 | `use_original_sign_in` | Use the existing sign-in method for that address. |
 | 410 | `hold_expired`, `hold_released` | Close review and refresh seats. A new selection requires a new hold. |
 | 422 | `invalid_input` | Show a safe correction. Never echo a password. |
+| 422 | `invalid_code` | Ask for a fresh code if the previous one expired or was used. |
+| 429 | `rate_limited` | Wait before trying again. |
 | 503 | `temporarily_unavailable` | Check saved state before retrying a write. |
 
 ## Session and timing decisions
 
-Use a short-lived signed JWT in an HttpOnly, SameSite=Strict cookie. Require Secure over HTTPS. Serve the UI and API on one origin and reject writes with a missing or unexpected Origin. Logout clears the browser cookie. A copied token remains valid until expiry in this design.
+Use a short-lived signed JWT in an HttpOnly, SameSite=Strict cookie. Require Secure over HTTPS. Serve the UI and API on one origin and reject writes with a missing or unexpected Origin. Logout clears the browser cookie. A copied token remains valid until expiry or password reset.
 
 Only the verified session supplies the student ID. Reject unexpected input fields. Return `Cache-Control: no-store` on account, availability and reservation responses. A refreshed hold includes a fresh server time. Its deadline stays fixed.
 

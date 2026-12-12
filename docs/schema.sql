@@ -5,10 +5,38 @@ BEGIN;
 CREATE TABLE students (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email text NOT NULL,
-    password_hash text NOT NULL,
+    name text NOT NULL CHECK (btrim(name) <> ''),
+    password_hash text,
+    google_sub text UNIQUE,
+    session_version integer NOT NULL DEFAULT 1 CHECK (session_version > 0),
+    CHECK (num_nonnulls(password_hash, google_sub) = 1),
     created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE UNIQUE INDEX students_email ON students (lower(email));
+
+-- Create a student only after email verification or a verified Google sign-in.
+CREATE TABLE email_challenges (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    email text NOT NULL,
+    purpose text NOT NULL CHECK (purpose IN ('signup', 'reset')),
+    student_id bigint REFERENCES students(id) ON DELETE CASCADE,
+    pending_name text,
+    pending_password_hash text,
+    code_digest bytea NOT NULL,
+    attempts integer NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 5),
+    issued_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    expires_at timestamptz NOT NULL,
+    consumed_at timestamptz,
+    CHECK (expires_at > issued_at AND expires_at <= issued_at + interval '5 minutes'),
+    CHECK (
+        (purpose = 'signup' AND student_id IS NULL AND pending_name IS NOT NULL
+            AND btrim(pending_name) <> '' AND pending_password_hash IS NOT NULL)
+        OR (purpose = 'reset' AND student_id IS NOT NULL
+            AND pending_name IS NULL AND pending_password_hash IS NULL)
+    )
+);
+CREATE UNIQUE INDEX latest_email_challenge
+    ON email_challenges (lower(email), purpose) WHERE consumed_at IS NULL;
 
 CREATE TABLE workshops (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

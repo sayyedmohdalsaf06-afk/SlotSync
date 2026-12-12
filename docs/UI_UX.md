@@ -19,12 +19,29 @@ Anyone can browse. A signed-out visitor who chooses B12 sees the account form. P
 Sign in to reserve B12
 Git for Beginners · No hold yet
 
+[Continue with Google]
+             or
 Email       [                          ]
 Password    [                          ]
 [Sign in]             [Create account]
+[Forgot password?]
 ```
 
-Use the same fields for registration. Show errors next to the relevant field and keep the email filled in. Signed-in navigation offers **Workshops**, **My bookings** and **Sign out**. Clear personal data from the screen on sign-out.
+Registration adds a name field and a password length hint. Continue with Google opens Google's account picker. Cancel returns to sign-in with the workshop still selected. If the email belongs to another sign-in method, offer that method without merging accounts.
+
+```text
+Check your email
+Enter the six digits sent to a•••@example.org.
+Code         [      ]    04:59 left
+[Verify email]          Resend in 60s
+[Change email]
+```
+
+Allow paste and use a numeric keyboard with one-time-code autofill. After a resend, clear the old code and reset the countdown. Let users return to registration if they refresh and lose the pending form.
+
+**Forgot password** asks for an email, then shows “If this account uses a password, check your email.” Ask for the reset code and new password together. After success, return to sign-in. Recovery for Google accounts stays with Google.
+
+Show errors next to the relevant field and keep the email filled in. Signed-in navigation offers **Workshops**, **My bookings** and **Sign out**. Clear personal data from the screen on sign-out.
 
 ## 2. Choose a seat
 

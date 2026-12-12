@@ -24,11 +24,17 @@ Imagine a Saturday workshop called *Git for Beginners*. Asha and Kabir both want
 
 | Screen | What it needs to show or do |
 | --- | --- |
-| Account | Register, sign in and sign out. Students must sign in to hold a seat. Each student can see only their own bookings. |
+| Account | Verify an email at registration or continue with Google. Sign in, reset a forgotten password or sign out. Students must sign in to hold a seat. Each student can see only their own bookings. |
 | Workshops | Browse upcoming workshops by title, date, time and venue. Open one to see its details. |
 | Seats | Show each seat’s label and status in text. Let students refresh availability and select a free seat. Explain when all remaining seats are temporarily held. |
 | Review | Show the workshop, seat, time left and the options to confirm or release. Restore the same deadline after a refresh. |
 | My bookings | Show the signed-in student’s confirmed seats, workshop details and booking references. |
+
+## Account access
+
+A new student enters a name, email and password and confirms a six-digit code within five minutes. Returning students use their password directly. Google users sign in through Google without a SlotSync password or extra email code. Signing in never reserves a seat automatically.
+
+Forgot password sends a separate email code to eligible password accounts. After a reset, sign in again on every device. SMS and linking two methods to one account are outside V1. See the [account acceptance tests](TESTING.md#account-access).
 
 ## Booking rules
 

@@ -82,3 +82,17 @@ For a live hold, subtract server time from the deadline and count down using ela
 | 5 · Another student's data | Session identity scopes every private read and change. |
 | 6 · Lost confirmation | Confirmed row lookup precedes the deadline check. |
 | 7 · Two tabs | Student lock and unique student index within the workshop. |
+
+## Account rules
+
+**Email signup.** Trim names and email addresses, reject blank names and apply case-insensitive email lookup. Hash the password with Argon2id. Create a pending signup challenge. Only a successful verification can create a student and start a session. Regular password login requires no code.
+
+**Code delivery.** Generate six digits with a cryptographically secure random generator. Store a keyed digest over the ID, purpose and code using a separate server secret. Send the code by email after committing the challenge. Keep secrets, credentials, tokens and codes out of logs. Use a local test inbox during development. If delivery fails, let the student request a replacement.
+
+**Limits.** Allow one send per address and purpose per minute, at most five per hour, and throttle by IP across addresses. Apply limits before account lookup, including unknown addresses. Rate-limit login attempts too. Use shared counters across workers. Retire the previous challenge in the same transaction that issues the next one. Serialize concurrent sends for the same address and purpose.
+
+**Verification.** Lock the challenge row. Check purpose, unused state, fewer than five failed attempts and database time strictly before expiry. Compare digests in constant time. Commit a failed attempt before returning a generic error. On success, consume the challenge and create or update the account atomically. Never return a session on registration alone.
+
+**Password recovery.** Give the same response for password, Google and unknown addresses. Send mail only for password accounts. On reset, match the challenge to its student and email. Replace the hash and increment the session version in one transaction. Check that version against the signed JWT on every private request.
+
+**Google.** Use the Google Identity Services button with a JavaScript callback. The page posts the credential to SlotSync with the same origin checks as password login. Use Google's server library to verify signature, issuer, client ID and expiry. Require a verified email and a stable subject ID. Look up the account by subject. Never attach a new Google identity by email alone. On first use, reject an email collision and otherwise create a student using the verified email and profile name. Use the email prefix if the display name is missing. Issue the same SlotSync session cookie as password login.

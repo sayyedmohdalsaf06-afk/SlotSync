@@ -13,6 +13,21 @@ erDiagram
     workshops ||--o{ seats : offers
     seats ||--o{ reservations : "has over time"
     students ||--o{ reservations : makes
+    students |o--o{ email_challenges : "resets password through"
+
+    email_challenges {
+        uuid id PK
+        text email
+        text purpose
+        bigint student_id FK
+        text pending_name
+        text pending_password_hash
+        bytea code_digest
+        integer attempts
+        timestamptz issued_at
+        timestamptz expires_at
+        timestamptz consumed_at
+    }
 
     workshops {
         bigint id PK
@@ -28,7 +43,10 @@ erDiagram
     students {
         bigint id PK
         text email
+        text name
         text password_hash
+        text google_sub UK
+        integer session_version
         timestamptz created_at
     }
     reservations {
@@ -44,7 +62,13 @@ erDiagram
     }
 ```
 
-**PK** identifies a row. **FK** links it to a row in another table. **UK** marks a unique value. The two fields in the seat key work together, so two different workshops can both offer B12. Students sign in with a case-insensitive email. Only a password hash is stored.
+**PK** identifies a row. **FK** links it to a row in another table. **UK** marks a unique value. The two fields in the seat key work together, so two different workshops can both offer B12. Email addresses are unique regardless of case.
+
+## Before a student can book
+
+A signup challenge holds a name and password hash until the student verifies their email. A reset challenge points to an existing student. Replacing a code retires the previous row, even when it has already expired. Purge expired and consumed challenges promptly.
+
+A verified student has exactly one sign-in method in V1, either an Argon2id hash or Google's unique subject ID. A password reset increments the session version to invalidate existing tokens. See [account rules](LOW_LEVEL_DESIGN.md#account-rules) for checks the service must perform.
 
 ## Who gets B12?
 
