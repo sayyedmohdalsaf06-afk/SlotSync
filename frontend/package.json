@@ -1,0 +1,32 @@
+{
+  "name": "slotsync-web",
+  "private": true,
+  "type": "module",
+  "version": "0.2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.562.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "@fontsource-variable/space-grotesk": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@playwright/test": "^1.56",
+    "@types/node": "^24",
+    "vite": "^7.3.0",
+    "typescript": "^5.9.3",
+    "prettier": "^3.7.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.50.0",
+    "eslint-plugin-react-hooks": "^5.2.0"
+  }
+}
