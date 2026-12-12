@@ -830,7 +830,11 @@ components:
       - venue
       - starts_at
       - hold_seconds
+      - available_seats
       properties:
+        available_seats:
+          type: integer
+          minimum: 0
         id:
           type: integer
           minimum: 1

@@ -18,7 +18,7 @@ All paths below start with `/api/v1`. Send JSON when a request has a body. Lists
 | `POST /auth/login` | Anyone | Send email and password. Return 200 with the account and set the session cookie. |
 | `GET /auth/me` | Signed in | Return 200 with the current account after a page refresh. |
 | `POST /auth/logout` | Anyone | Clear the cookie and return 204 with no body, even if already signed out. |
-| `GET /workshops` | Anyone | Return 200 with upcoming workshops, earliest first. |
+| `GET /workshops` | Anyone | Return 200 with upcoming workshops, earliest first, with an `available_seats` count for each. |
 | `GET /workshops/{workshop_id}` | Anyone | Return 200 with workshop details and a fresh seat list. |
 | `POST /workshops/{workshop_id}/holds` | Signed in | Send a seat label. Return 201 for a new hold or 200 for the same live hold. |
 | `GET /me/holds` | Signed in | Return 200 with the student's live holds and their original deadlines. |

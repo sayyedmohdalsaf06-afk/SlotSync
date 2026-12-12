@@ -20,6 +20,10 @@ class Workshop(BaseModel):
     hold_seconds: int
 
 
+class Summary(Workshop):
+    available_seats: int
+
+
 class Seat(BaseModel):
     label: str
     status: Literal["available", "held", "booked"]
@@ -30,13 +34,16 @@ class Detail(Workshop):
 
 
 @router.get("")
-def workshops(db: DB) -> list[Workshop]:
+def workshops(db: DB) -> list[Summary]:
     with db.connect() as conn:
         return (
             conn.execute(
                 text("""
-            SELECT id,title,venue,starts_at,hold_seconds FROM workshops
-            WHERE starts_at > statement_timestamp() ORDER BY starts_at,id
+            SELECT w.*, count(s.label) FILTER (WHERE r.id IS NULL) AS available_seats
+            FROM workshops w LEFT JOIN seats s ON s.workshop_id=w.id
+            LEFT JOIN reservations r ON r.workshop_id=w.id AND r.seat_label=s.label
+                AND (r.status='confirmed' OR (r.status='held' AND r.expires_at>statement_timestamp()))
+            WHERE w.starts_at > statement_timestamp() GROUP BY w.id ORDER BY w.starts_at,w.id
         """)
             )
             .mappings()

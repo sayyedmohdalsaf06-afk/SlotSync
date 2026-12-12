@@ -218,3 +218,22 @@ def test_closed_workshop_and_session_revocation(asha, db):
     with db.begin() as conn:
         conn.execute(text("UPDATE students SET session_version=session_version+1"))
     assert asha.get("auth/me").status_code == 401
+
+
+def test_catalog_counts_available_seats(asha, db):
+    seed(db, PASSWORD, full_catalog=True)
+    seed(db, PASSWORD, full_catalog=True)
+
+    def count():
+        workshops = asha.get("workshops").json()
+        assert len(workshops) == 6
+        return workshops[0]["available_seats"]
+
+    assert count() == 12
+    first = path(hold(asha))
+    assert count() == 11
+    assert asha.delete(first).status_code == 204
+    assert count() == 12
+    second = path(hold(asha))
+    assert asha.post(second + "/confirm").status_code == 200
+    assert count() == 11
