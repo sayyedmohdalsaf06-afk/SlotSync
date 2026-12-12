@@ -1,5 +1,5 @@
 -- V1 reference schema for an empty PostgreSQL database.
--- A future Alembic migration will manage application databases.
+-- Use Alembic for application databases.
 BEGIN;
 
 CREATE TABLE students (
@@ -78,5 +78,13 @@ CREATE UNIQUE INDEX one_place_per_student
     ON reservations (workshop_id, student_id) WHERE status IN ('held', 'confirmed');
 CREATE INDEX my_bookings ON reservations (student_id, confirmed_at DESC)
     WHERE status = 'confirmed';
+
+-- Short-lived buckets shared by API workers.
+CREATE TABLE login_limits (
+    bucket text PRIMARY KEY,
+    window_end timestamptz NOT NULL,
+    attempts integer NOT NULL CHECK (attempts > 0)
+);
+CREATE INDEX login_limits_expiry ON login_limits (window_end);
 
 COMMIT;
