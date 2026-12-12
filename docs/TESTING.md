@@ -1,6 +1,6 @@
 # How to check SlotSync
 
-This is the V1 test plan. The application tests below still need implementation. A successful schema check alone cannot tell us what a student sees.
+This is the V1 test plan. The [backend suite](../backend/tests/test_api.py) covers seeded login, session checks, booking races, expiry and recovery. Browser journeys and provider tests remain planned. See the [run instructions](../README.md#check-the-backend).
 
 ## Set up a repeatable workshop
 

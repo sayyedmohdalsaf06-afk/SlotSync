@@ -6,6 +6,8 @@ The demo uses seeded accounts and one workshop. Full V1 also needs self-service 
 
 ## Batch 1 · Get the booking rules running
 
+Implemented for local testing. See the [setup and demo](../README.md#run-locally).
+
 | Order | Work | Exit check |
 | --- | --- | --- |
 | 1 | Create the [backend layout](PROJECT_STRUCTURE.md), settings, dependency lockfile, PostgreSQL connection and first Alembic migration. Seed two test users and one workshop. | A fresh database migrates successfully. A second seed run creates no duplicates. |

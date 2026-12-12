@@ -1,6 +1,6 @@
 # Where the code will live
 
-SlotSync will have one FastAPI application, one React client and one PostgreSQL database. This is the proposed layout. Create folders as their first features land.
+SlotSync will have one FastAPI application, one React client and one PostgreSQL database. This is the target layout. Batch 1 keeps each backend feature in one Python module until it needs a package. The environment template lives in backend/.env.example. Create folders as their first features land.
 
 ```text
 SlotSync/

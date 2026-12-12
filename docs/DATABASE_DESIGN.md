@@ -70,6 +70,8 @@ A signup challenge holds a name and password hash until the student verifies the
 
 A verified student has exactly one sign-in method in V1, either an Argon2id hash or Google's unique subject ID. A password reset increments the session version to invalidate existing tokens. See [account rules](LOW_LEVEL_DESIGN.md#account-rules) for checks the service must perform.
 
+The separate `login_limits` table counts attempts in one-minute windows shared across workers. Its keys are keyed digests of the address or client IP. Expired buckets are removed on login. Demo limits are 10 attempts per address and 100 per IP per minute.
+
 ## Who gets B12?
 
 | Time | Reservation | What the next student sees |
