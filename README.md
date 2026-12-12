@@ -1,0 +1,18 @@
+# SlotSync
+
+SlotSync is a seat reservation app for college workshops. Students will be able to pick a seat, hold it for five minutes and confirm their booking.
+
+**Status** · Planning · 12 December 2026
+
+## The last seat
+
+Two students open the same workshop page. Both see that B12 is free. They click at almost the same time. Who gets the seat, and what should the other student see?
+
+SlotSync should give one student a countdown and tell the other that B12 is taken. If the first student walks away, the seat should become available again without anyone having to reset it.
+
+That’s the first scenario we’ll build and test.
+
+## Project notes
+
+- [Product requirements](docs/PRD.md) · What students can do, how the timer works and seven checks for a reliable booking.
+- [Build plan](docs/ROADMAP.md) · What to tackle first, how to demo it and what can wait.
