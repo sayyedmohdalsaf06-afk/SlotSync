@@ -1,0 +1,675 @@
+openapi: 3.1.0
+info:
+  title: SlotSync
+  version: 1.0.0-draft
+  description: Proposed V1 contract. See API_DESIGN.md for deadlines, ownership and
+    retry rules.
+servers:
+- url: /api/v1
+paths:
+  /auth/register:
+    post:
+      summary: Register and sign in
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          headers:
+            Set-Cookie:
+              description: Set or clear the signed session cookie.
+              schema:
+                type: string
+                minLength: 1
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: email_in_use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+  /auth/login:
+    post:
+      summary: Sign in
+      responses:
+        '200':
+          description: Sign in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          headers:
+            Set-Cookie:
+              description: Set or clear the signed session cookie.
+              schema:
+                type: string
+                minLength: 1
+        '401':
+          description: invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+  /auth/me:
+    get:
+      summary: Read current account
+      responses:
+        '200':
+          description: Read current account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          description: sign_in_required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /auth/logout:
+    post:
+      summary: Clear session cookie
+      responses:
+        '204':
+          description: Clear session cookie
+          headers:
+            Set-Cookie:
+              description: Set or clear the signed session cookie.
+              schema:
+                type: string
+                minLength: 1
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+  /workshops:
+    get:
+      summary: List upcoming workshops
+      responses:
+        '200':
+          description: List upcoming workshops
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Workshop'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /workshops/{workshop_id}:
+    get:
+      summary: Read workshop and seat availability
+      responses:
+        '200':
+          description: Read workshop and seat availability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detail'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: path
+        name: workshop_id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /workshops/{workshop_id}/holds:
+    post:
+      summary: Hold a seat or recover the same live hold
+      responses:
+        '200':
+          description: Hold a seat or recover the same live hold
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hold'
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hold'
+        '401':
+          description: sign_in_required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: seat_unavailable workshop_closed hold_exists already_booked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: path
+        name: workshop_id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Selection'
+  /me/holds:
+    get:
+      summary: List active holds
+      responses:
+        '200':
+          description: List active holds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Hold'
+        '401':
+          description: sign_in_required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+  /holds/{hold_id}/confirm:
+    post:
+      summary: Confirm or return the saved booking
+      responses:
+        '200':
+          description: Confirm or return the saved booking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '401':
+          description: sign_in_required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '410':
+          description: hold_expired hold_released
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: path
+        name: hold_id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      security:
+      - session: []
+  /holds/{hold_id}:
+    delete:
+      summary: Release an unconfirmed hold
+      responses:
+        '204':
+          description: Release an unconfirmed hold
+        '401':
+          description: sign_in_required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: origin_denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: already_booked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid_input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: path
+        name: hold_id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: header
+        name: Origin
+        required: true
+        schema:
+          type: string
+          minLength: 1
+        description: Must match the application origin.
+      security:
+      - session: []
+  /me/bookings:
+    get:
+      summary: List confirmed bookings
+      responses:
+        '200':
+          description: List confirmed bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+        '401':
+          description: sign_in_required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: temporarily_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+      - session: []
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: slotsync_session
+  schemas:
+    Credentials:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 1
+          writeOnly: true
+      additionalProperties: false
+    Account:
+      type: object
+      required:
+      - id
+      - email
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        email:
+          type: string
+          format: email
+      additionalProperties: false
+    Workshop:
+      type: object
+      required:
+      - id
+      - title
+      - venue
+      - starts_at
+      - hold_seconds
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        venue:
+          type: string
+          minLength: 1
+        starts_at:
+          type: string
+          format: date-time
+        hold_seconds:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    Seat:
+      type: object
+      required:
+      - label
+      - status
+      properties:
+        label:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - available
+          - held
+          - booked
+      additionalProperties: false
+    Detail:
+      type: object
+      required:
+      - id
+      - title
+      - venue
+      - starts_at
+      - hold_seconds
+      - seats
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        venue:
+          type: string
+          minLength: 1
+        starts_at:
+          type: string
+          format: date-time
+        hold_seconds:
+          type: integer
+          minimum: 1
+        seats:
+          type: array
+          items:
+            $ref: '#/components/schemas/Seat'
+      additionalProperties: false
+    Selection:
+      type: object
+      required:
+      - seat_label
+      properties:
+        seat_label:
+          type: string
+          minLength: 1
+      additionalProperties: false
+    Hold:
+      type: object
+      required:
+      - hold_id
+      - workshop_id
+      - seat_label
+      - server_time
+      - expires_at
+      properties:
+        hold_id:
+          type: string
+          format: uuid
+        workshop_id:
+          type: integer
+          minimum: 1
+        seat_label:
+          type: string
+          minLength: 1
+        server_time:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    Booking:
+      type: object
+      required:
+      - hold_id
+      - booking_ref
+      - workshop_id
+      - seat_label
+      - title
+      - venue
+      - starts_at
+      - confirmed_at
+      properties:
+        hold_id:
+          type: string
+          format: uuid
+        booking_ref:
+          type: string
+          format: uuid
+        workshop_id:
+          type: integer
+          minimum: 1
+        seat_label:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+        venue:
+          type: string
+          minLength: 1
+        starts_at:
+          type: string
+          format: date-time
+        confirmed_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          enum:
+          - invalid_credentials
+          - sign_in_required
+          - origin_denied
+          - not_found
+          - email_in_use
+          - seat_unavailable
+          - workshop_closed
+          - hold_exists
+          - already_booked
+          - hold_expired
+          - hold_released
+          - invalid_input
+          - temporarily_unavailable
+        message:
+          type: string
+          minLength: 1
+      additionalProperties: false

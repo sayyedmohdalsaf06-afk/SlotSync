@@ -18,3 +18,6 @@ That’s the first scenario we’ll build and test.
 - [Build plan](docs/ROADMAP.md) · What to tackle first, how to demo it and what can wait.
 - [V1 design](docs/ARCHITECTURE.md) · Follow a seat request from the browser to PostgreSQL.
 - [Database design and ER diagram](docs/DATABASE_DESIGN.md) · How a seat hold becomes a confirmed booking.
+- [API design](docs/API_DESIGN.md) · Follow a complete request and response, or inspect the [OpenAPI contract](docs/openapi.yaml).
+- [Screen wireframes](docs/UI_UX.md) · From browsing workshops to a saved receipt.
+- [Low-level design](docs/LOW_LEVEL_DESIGN.md) · See how two simultaneous requests for B12 are resolved.
