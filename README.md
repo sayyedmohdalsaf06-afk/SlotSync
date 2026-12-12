@@ -17,3 +17,4 @@ That’s the first scenario we’ll build and test.
 - [Product requirements](docs/PRD.md) · What students can do, how the timer works and seven checks for a reliable booking.
 - [Build plan](docs/ROADMAP.md) · What to tackle first, how to demo it and what can wait.
 - [V1 design](docs/ARCHITECTURE.md) · Follow a seat request from the browser to PostgreSQL.
+- [Database design and ER diagram](docs/DATABASE_DESIGN.md) · How a seat hold becomes a confirmed booking.

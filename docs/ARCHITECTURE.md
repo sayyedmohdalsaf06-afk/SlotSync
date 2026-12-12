@@ -53,4 +53,4 @@ All changes follow the same lock order. Store a unique booking per workshop and 
 
 Start 50 signed-in students together against one free seat. Use independent database connections and verify one successful hold, 49 conflicts and one active hold in PostgreSQL. Then have the winner confirm twice and check that both responses contain the same booking reference.
 
-See the [seven release checks](PRD.md#seven-checks-before-release) for the remaining cases. Next, sketch the tables and specify each API request and response.
+See the [seven release checks](PRD.md#seven-checks-before-release) for the remaining cases. See the [database design](DATABASE_DESIGN.md) for the tables and constraints.
