@@ -1,6 +1,6 @@
 # How to check SlotSync
 
-This is the V1 test plan. The [backend suite](../backend/tests/test_api.py) covers seeded login, session checks, booking races, expiry and recovery. Browser journeys and provider tests remain planned. See the [run instructions](../README.md#check-the-backend).
+This is the V1 test plan. The [backend suite](../backend/tests/test_api.py) covers seeded login, session checks, booking races, expiry and recovery. The [browser tests](../frontend/e2e/booking.spec.ts) cover the catalog, a two-session booking, a lost confirmation response and a simulated expiry. Provider tests remain planned. See the [run instructions](../README.md#check-the-backend).
 
 ## Set up a repeatable workshop
 

@@ -16,6 +16,8 @@ Implemented for local testing. See the [setup and demo](../README.md#run-locally
 
 ## Batch 2 · Put the demo in two browsers
 
+Implemented. Follow the [two-window walkthrough](../README.md#try-the-last-seat-race).
+
 | Order | Work | Exit check |
 | --- | --- | --- |
 | 4 | Create the React app and same-origin proxy. Connect sign-in, workshop details and available seats. | A student can choose B12 by keyboard. |
