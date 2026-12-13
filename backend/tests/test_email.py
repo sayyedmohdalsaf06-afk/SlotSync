@@ -102,3 +102,32 @@ def test_smtp_tls(settings, monkeypatch):
     smtp = transport.return_value.__enter__.return_value
     assert [call[0] for call in smtp.method_calls] == ["starttls", "send_message"]
     assert "000042" in smtp.send_message.call_args.args[0].get_content()
+
+
+def test_gmail_sends_code(settings, monkeypatch):
+    import base64
+    from email import message_from_bytes
+    from unittest.mock import Mock
+
+    from pydantic import SecretStr
+
+    from app.mail import send_gmail
+
+    settings.mail_from = "sender@example.org"
+    settings.gmail_client_id = "client"
+    settings.gmail_client_secret = SecretStr("secret")
+    settings.gmail_refresh_token = SecretStr("refresh")
+    token = Mock()
+    token.json.return_value = {"access_token": "access"}
+    delivery = Mock()
+    post = Mock(side_effect=[token, delivery])
+    monkeypatch.setattr("app.mail.requests.post", post)
+    send_gmail(settings, "student@example.org", "signup", "001234")
+    assert post.call_args_list[0].kwargs["data"]["grant_type"] == "refresh_token"
+    assert post.call_args_list[1].kwargs["headers"]["Authorization"] == "Bearer access"
+    message = message_from_bytes(
+        base64.urlsafe_b64decode(post.call_args_list[1].kwargs["json"]["raw"])
+    )
+    assert message["To"] == "student@example.org"
+    assert "001234" in message.get_payload(decode=True).decode()
+    delivery.raise_for_status.assert_called_once()
