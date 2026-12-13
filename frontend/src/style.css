@@ -585,9 +585,13 @@ aside .primary {
     justify-content: space-between;
   }
   .bar {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     height: auto;
-    padding-top: 14px;
+    padding-top: max(20px, calc(env(safe-area-inset-top, 0px) + 12px));
+  }
+  .bar .login,
+  .bar .profile {
+    min-height: 44px;
   }
   nav {
     order: 3;
