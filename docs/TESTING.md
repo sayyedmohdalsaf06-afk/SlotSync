@@ -40,4 +40,11 @@ For B2, synchronize the clients before sending requests and use independent tran
 
 ## Before release
 
-Run the [two-window demo](ROADMAP.md#two-window-demo) on desktop and a narrow screen. Check keyboard navigation, visible focus, timer announcements, full workshops and a lost network response. Verify a late hold ends when the workshop starts. Record the commit, environment, pass counts and any skipped provider checks. A skipped check stays open.
+Run the [two-window demo](#two-window-demo) on desktop and a narrow screen. Check keyboard navigation, visible focus, timer announcements, full workshops and a lost network response. Verify a late hold ends when the workshop starts. Record the commit, environment, pass counts and any skipped provider checks. A skipped check stays open.
+
+## Two-window demo
+
+1. Open two separate browser profiles and sign in as different students. Select the same available seat in both.
+2. Hold the seat in the first window, then try to hold it in the second. The second request should not acquire the seat.
+3. Release the first hold, refresh the second window, then hold and confirm the seat there.
+4. Reload both windows. Confirm the second account sees its booking and the first does not.
