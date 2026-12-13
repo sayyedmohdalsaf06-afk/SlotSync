@@ -87,4 +87,12 @@ CREATE TABLE login_limits (
 );
 CREATE INDEX login_limits_expiry ON login_limits (window_end);
 
+CREATE TABLE email_send_log (
+    address_key bytea NOT NULL,
+    sent_at timestamptz NOT NULL,
+    PRIMARY KEY (address_key, sent_at)
+);
+CREATE INDEX email_send_expiry ON email_send_log (sent_at);
+CREATE INDEX challenge_expiry ON email_challenges (expires_at);
+
 COMMIT;

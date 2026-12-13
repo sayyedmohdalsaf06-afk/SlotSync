@@ -52,7 +52,11 @@ def db():
 def settings(db):
     return Settings(
         database_url=db.url.render_as_string(hide_password=False),
+        _env_file=None,
         jwt_secret=uuid4().hex,
+        google_client_id="",
+        otp_secret=uuid4().hex,
+        mail_mode="disabled",
         app_origin=ORIGIN,
     )
 

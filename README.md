@@ -2,7 +2,7 @@
 
 SlotSync is a seat reservation app for college workshops. The backend lets students sign in, hold a seat for up to five minutes and confirm it. A hold expires automatically if the student walks away.
 
-**Batch 2 · Working React client and FastAPI backend.** Browse six sample workshops, search by title or venue, filter by topic and sort by remaining seats. Sign in with a seeded account to reserve a seat. Self-service registration, email verification, password recovery and Google Sign-In are scheduled for Batch 3.
+**Batch 3 · V1 ready for local testing.** Browse six workshops, reserve a seat and find your receipt in My bookings. Use a demo account immediately, or configure email signup, password recovery and Google Sign-In below.
 
 ![SlotSync workshop catalog](docs/screens/catalog.png)
 
@@ -36,7 +36,16 @@ Keep `.env` private. The seed command creates two local demo accounts with the g
 
 ### Start both services
 
-If you already ran Batch 1, keep your existing environment file. Run `uv run python -m app.seed` in `backend/` to add the new workshops.
+Upgrading from an earlier batch? Keep your existing `backend/.env`. In `backend/`, run `uv sync --locked`, then `uv run alembic upgrade head`. Run `uv run python -m app.seed` if you still need the sample workshops.
+
+### Configure account access
+
+**Local email.** In `backend/.env`, set `MAIL_MODE=local` and set `OTP_SECRET` to a new value from `openssl rand -hex 32`. Keep it separate from `JWT_SECRET`. Restart FastAPI. Create an account and open the newest JSON file in `backend/.local-inbox/`. Enter the six digits within five minutes. Keep this folder private and use it only on localhost. Regular password sign-in skips the code. Forgot password sends a fresh code and a successful reset signs out all existing sessions.
+
+**Real email.** Keep a separate OTP secret, set `MAIL_MODE=smtp` and configure the SMTP settings and verified sender in [the environment template](backend/.env.example). Use STARTTLS on port 587 or SSL on 465 as specified by your provider. Test delivery before opening registration.
+
+**Google.** Create a Google web client and add `http://localhost:5173` as an authorized JavaScript origin. Set its public ID in `backend/.env` as `GOOGLE_CLIENT_ID` and in `frontend/.env.local` as `VITE_GOOGLE_CLIENT_ID`. Restart both services and rebuild any production bundle. Add your actual HTTPS origin before deployment. Never put a client secret in the frontend.
+
 
 In the first terminal, from `backend/`, start FastAPI with the browser origin allowed for sign-in and booking changes.
 
@@ -72,6 +81,8 @@ npx playwright install chromium
 SEED_PASSWORD="$(sed -n 's/^SEED_PASSWORD=//p' ../backend/.env)" npm run test:e2e
 ```
 
+For the two account tests, enable local email and export `SLOTSYNC_TEST_INBOX="$(cd ../backend && pwd)/.local-inbox"` from the frontend directory. Export `VITE_GOOGLE_CLIENT_ID=mock.apps.googleusercontent.com` before starting Vite and running Playwright in the same environment. The Google browser test simulates the provider. The signup test books B1 in the SQL workshop.
+
 ## Check the backend
 
 From `backend/`, run the following with a separate test database. Each test migrates an isolated schema and removes that schema afterward.
@@ -82,7 +93,7 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-The server's `/openapi.json` describes the running endpoints. The [V1 contract](docs/openapi.yaml) also includes the five future account routes.
+The server's `/openapi.json` describes the running endpoints. The [V1 contract](docs/openapi.yaml) lists all 15 operations.
 
 ## Project notes
 

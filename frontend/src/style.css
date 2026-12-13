@@ -746,3 +746,58 @@ h2[tabindex="-1"] {
     font-size: 19px;
   }
 }
+.profile {
+  min-width: 0;
+  max-width: min(210px, 42vw);
+}
+.profile span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+dialog {
+  width: 420px;
+  max-height: 92dvh;
+}
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 10px;
+}
+.account-actions button {
+  font-size: 14px;
+  min-height: 40px;
+}
+.account-actions button:enabled:hover {
+  text-decoration: underline;
+}
+.account-hint {
+  font-size: 14px;
+  margin-top: 5px;
+}
+.account-notice {
+  color: #276040;
+}
+.destination {
+  overflow-wrap: anywhere;
+}
+.google-login:not(:empty) {
+  margin-top: 20px;
+}
+.otp {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.45em;
+}
+@media (max-width: 440px) {
+  dialog {
+    padding: 22px;
+  }
+  dialog h2 {
+    font-size: 26px;
+  }
+  .account-actions {
+    justify-content: center;
+  }
+}

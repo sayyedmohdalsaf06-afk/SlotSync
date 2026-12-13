@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowRight, CalendarDays, LogOut, Ticket, X } from "lucide-react";
+import { ArrowRight, CalendarDays, LogOut, Ticket } from "lucide-react";
 import "@fontsource-variable/dm-sans";
 import "@fontsource-variable/space-grotesk";
 import "./style.css";
@@ -8,76 +8,7 @@ import { api, ApiError, snapshot, type Snapshot } from "./api";
 import { Catalog } from "./Catalog";
 import { Reservation, History, type Action } from "./Reservation";
 
-function Login({
-  close,
-  submit,
-  busy,
-  error,
-}: {
-  close: () => void;
-  submit: Action;
-  busy: string;
-  error: string;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
-  }, []);
-  return (
-    <dialog
-      ref={dialog}
-      onCancel={(event) => {
-        if (busy) event.preventDefault();
-        else close();
-      }}
-      aria-labelledby="title"
-    >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const fields = new FormData(e.currentTarget);
-          submit("login", () =>
-            api.login(
-              String(fields.get("email")),
-              String(fields.get("password")),
-            ),
-          );
-        }}
-      >
-        <button
-          type="button"
-          className="close"
-          aria-label="Close"
-          disabled={!!busy}
-          onClick={close}
-        >
-          <X />
-        </button>
-        <img src="/mark.svg" alt="" width="44" />
-        <h2 id="title">Sign in to SlotSync</h2>
-        <p>Use your workshop account to reserve a seat.</p>
-        <label>
-          Email address
-          <input autoComplete="email" required type="email" name="email" />
-        </label>
-        <label>
-          Password
-          <input
-            required
-            type="password"
-            name="password"
-            autoComplete="current-password"
-          />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button className="primary" disabled={!!busy}>
-          {busy ? "Signing in…" : "Sign in"}
-          <ArrowRight />
-        </button>
-      </form>
-    </dialog>
-  );
-}
+import { AccountDialog } from "./AccountDialog";
 
 function App() {
   const [route, setRoute] = useState(location.hash);
@@ -152,8 +83,7 @@ function App() {
         e instanceof ApiError
           ? e.message
           : "Connection interrupted. Check the saved result before trying again.";
-      if (name === "login") setError(message);
-      else if (route === location.hash) await load(message);
+      if (route === location.hash) await load(message);
     } finally {
       setBusy("");
       writing.current = false;
@@ -207,7 +137,7 @@ function App() {
               aria-label={"Sign out " + account.name}
             >
               <b>{account.name.slice(0, 1)}</b>
-              {account.name}
+              <span>{account.name}</span>
               <LogOut />
             </button>
           ) : (
@@ -259,14 +189,7 @@ function App() {
           <Catalog data={data} />
         )}
       </main>
-      {modal && (
-        <Login
-          close={() => setModal(false)}
-          submit={run}
-          busy={busy}
-          error={error}
-        />
-      )}
+      {modal && <AccountDialog close={() => setModal(false)} />}
     </>
   );
 }

@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from app import accounts, bookings, workshops
+from app import accounts, bookings, email_auth, google_login, workshops
 from app.config import Settings
 from app.errors import Problem
 
@@ -30,7 +30,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
             if engine is None:
                 app.state.engine.dispose()
 
-    app = FastAPI(title="SlotSync", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="SlotSync", version="1.0.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.engine = engine or create_engine(
         settings.database_url, pool_pre_ping=True, hide_parameters=True
@@ -59,6 +59,12 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     async def unavailable(request: Request, exc: SQLAlchemyError):
         return error(503, "temporarily_unavailable", "Check your saved bookings and try again.")
 
-    for router in (accounts.router, workshops.router, bookings.router):
+    for router in (
+        accounts.router,
+        email_auth.router,
+        google_login.router,
+        workshops.router,
+        bookings.router,
+    ):
         app.include_router(router, prefix="/api/v1")
     return app

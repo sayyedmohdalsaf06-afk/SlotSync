@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -8,8 +9,9 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from sqlalchemy import text
+from sqlalchemy import Engine, text
 
+from app.config import Settings
 from app.db import DB, Config
 from app.errors import Problem
 
@@ -32,12 +34,12 @@ class Account(BaseModel):
     email: str
 
 
-def limit_login(db: DB, key: str, email: str, client: str) -> None:
+def apply_limits(db: Engine, key: str, limits: list[tuple[str, int]]) -> None:
     # Commit attempts independently so a rejected login still counts.
     blocked = False
     with db.begin() as conn:
         conn.execute(text("DELETE FROM login_limits WHERE window_end <= now()"))
-        for value, limit in [(f"email:{email}", 10), (f"ip:{client}", 100)]:
+        for value, limit in limits:
             bucket = hmac.new(key.encode(), value.encode(), hashlib.sha256).hexdigest()
             count = conn.scalar(
                 text("""
@@ -50,7 +52,12 @@ def limit_login(db: DB, key: str, email: str, client: str) -> None:
             )
             blocked |= count > limit
     if blocked:
-        raise Problem(429, "rate_limited", "Wait a minute before signing in again.")
+        raise Problem(429, "rate_limited", "Too many requests. Try again in a minute.")
+
+
+def limit_ip(db: Engine, config: Settings, request: Request, action: str) -> None:
+    client = request.client.host if request.client else "unknown"
+    apply_limits(db, config.jwt_secret.get_secret_value(), [(f"{action}:ip:{client}", 30)])
 
 
 @router.post("/login")
@@ -59,7 +66,8 @@ def login(
 ) -> Account:
     email = body.email.lower()
     key = config.jwt_secret.get_secret_value()
-    limit_login(db, key, email, request.client.host if request.client else "unknown")
+    client = request.client.host if request.client else "unknown"
+    apply_limits(db, key, [(f"email:{email}", 10), (f"ip:{client}", 100)])
     with db.connect() as conn:
         row = (
             conn.execute(
@@ -79,6 +87,11 @@ def login(
         hashed = None
     if not hashed:
         raise Problem(401, "invalid_credentials", "Check your email and password.")
+    return start_session(row, response, config)
+
+
+def start_session(row: Mapping, response: Response, config: Settings) -> Account:
+    key = config.jwt_secret.get_secret_value()
     token = jwt.encode(
         {
             "sub": str(row["id"]),

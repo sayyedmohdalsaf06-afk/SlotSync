@@ -163,7 +163,7 @@ def test_last_seat(app, db, settings):
 def test_contract(app, asha):
     spec = yaml.safe_load(Path("../docs/openapi.yaml").read_text())
     paths = app.openapi()["paths"]
-    assert len(paths) == 10
+    assert len(paths) == len(spec["paths"]) == 15
     for route, methods in paths.items():
         assert methods.keys() == spec["paths"][route.removeprefix("/api/v1")].keys()
 

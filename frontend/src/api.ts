@@ -64,7 +64,25 @@ async function request<T>(
   if (!r.ok) throw new ApiError(result.code, result.message);
   return result;
 }
+interface Challenge {
+  challenge_id: string;
+}
+
 export const api = {
+  register: (name: string, email: string, password: string) =>
+    request<Challenge>("auth/register", "POST", { name, email, password }),
+  verify: (challenge_id: string, code: string) =>
+    request<Account>("auth/verify", "POST", { challenge_id, code }),
+  forgot: (email: string) =>
+    request<Challenge>("auth/password/forgot", "POST", { email }),
+  reset: (challenge_id: string, code: string, new_password: string) =>
+    request<void>("auth/password/reset", "POST", {
+      challenge_id,
+      code,
+      new_password,
+    }),
+  google: (credential: string) =>
+    request<Account>("auth/google", "POST", { credential }),
   login: (email: string, password: string) =>
     request<Account>("auth/login", "POST", { email, password }),
   logout: () => request<void>("auth/logout", "POST"),

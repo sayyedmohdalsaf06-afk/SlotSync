@@ -2,7 +2,7 @@
 
 **First demo target · 14 December 2026.** Asha and Kabir open the same workshop. Only one gets B12. That student can confirm, refresh and still see the receipt.
 
-The demo uses seeded accounts and one workshop. Full V1 also needs self-service signup, recovery and Google sign-in. The dates below are targets. Use the exit checks to decide what is ready.
+The demo uses seeded accounts and one workshop. Batch 3 adds self-service signup, recovery and Google sign-in. The dates below are targets. Use the exit checks to decide what is ready.
 
 ## Batch 1 · Get the booking rules running
 
@@ -25,6 +25,8 @@ Implemented. Follow the [two-window walkthrough](../README.md#try-the-last-seat-
 | 6 | Run the [demo](ROADMAP.md#two-window-demo) and reproduce it from a fresh checkout. | Record the test results and setup steps. Keep the concurrency check even if visual polish slips. |
 
 ## Batch 3 · Complete V1
+
+Implemented for local testing. Before public release, verify SMTP delivery and Google sign-in with real test accounts on the deployment origin. See [account setup](../README.md#configure-account-access).
 
 | Order | Work | Exit check |
 | --- | --- | --- |
