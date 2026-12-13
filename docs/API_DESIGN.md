@@ -1,4 +1,4 @@
-# SlotSync API · V1
+# SlotSync API reference
 
 When Asha picks B12, her browser needs two answers. Did she get the seat? If so, how long does she have to confirm? The first response gives her a **hold**. Only a successful confirmation gives her a **booking reference**.
 
@@ -23,8 +23,9 @@ All paths below start with `/api/v1`. Send JSON when a request has a body. Lists
 | `POST /workshops/{workshop_id}/holds` | Signed in | Send a seat label. Return 201 for a new hold or 200 for the same live hold. |
 | `GET /me/holds` | Signed in | Return 200 with the student's live holds and their original deadlines. |
 | `POST /holds/{hold_id}/confirm` | Owner | No body. Return 200 with the booking, including on a retry. |
-| `DELETE /holds/{hold_id}` | Owner | Return 204 after release or if already released or expired. A confirmed booking is final. |
+| `DELETE /holds/{hold_id}` | Owner | Release an unconfirmed hold; return 204 if it is already released or expired. A confirmed booking cannot be released through this endpoint. |
 | `GET /me/bookings` | Signed in | Return 200 with confirmed bookings, newest confirmation first. |
+| `DELETE /bookings/{hold_id}` | Owner | Cancel a confirmed booking and release its seat; return 204. |
 
 ## Email verification
 
@@ -58,7 +59,7 @@ To resend, repeat registration or the forgot-password request after 60 seconds a
 Kabir requests B12 from a stale page. He gets 409. The client uses the stable error code to decide what to do next.
 
 ```json
-{"code": "seat_unavailable", "message": "B12 is no longer available. Refresh the seat list."}
+{"code": "seat_unavailable", "message": "Choose another seat."}
 ```
 
 **3. Confirm.** Asha sends `POST /api/v1/holds/78f56aca-80c8-4f89-a5ec-7bababcee012/confirm`. If the connection drops after the database commits, the same request returns the same receipt, even after 10:05.
@@ -96,4 +97,4 @@ Use a short-lived signed JWT in an HttpOnly, SameSite=Strict cookie. Require Sec
 
 Only the verified session supplies the student ID. Reject unexpected input fields. Return `Cache-Control: no-store` on account, availability and reservation responses. A refreshed hold includes a fresh server time. Its deadline stays fixed.
 
-**Proposed cutoff** · Stop new holds when the workshop starts. Cap each deadline at the start time so a late arrival sees the actual remaining time.
+**Workshop cutoff** · Stop new holds when the workshop starts. Cap each deadline at the start time so a late arrival sees the actual remaining time.
