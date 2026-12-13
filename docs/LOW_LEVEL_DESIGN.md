@@ -10,7 +10,7 @@
 | FastAPI route | Validate the path and request body with Pydantic. Check the request origin on writes. For private routes, resolve the signed-in student. |
 | Account service | Normalize email, hash passwords with Argon2id and issue short-lived JWT cookies. Verify the signature, expected algorithm, expiry and account on each protected request. |
 | Workshop queries | Read workshop details and derive public seat states in one database snapshot. Exclude personal details. |
-| Booking service | Decide whether to hold, confirm or release. Own the transaction and translate known conflicts into the [documented errors](API_DESIGN.md#what-to-do-when-a-request-fails). |
+| Booking service | Decide whether to hold, confirm, release or cancel. Own the transaction and translate known conflicts into the [documented errors](API_DESIGN.md#what-to-do-when-a-request-fails). |
 | Database access | Run SQLAlchemy queries using the service's session. Keep commits at the service boundary so a failed operation rolls back together. |
 
 ## When two students choose B12
@@ -63,7 +63,7 @@ Recheck ownership and match the exact reservation ID. Never update all reservati
 | Expired, including a held row at or past its deadline | 410 hold_expired | 204 |
 | Live hold | Set confirmed status, decision time and a new booking reference in one update. Return 200 | Mark released and return 204 |
 
-If a confirm and release arrive together, the second request reads the first committed outcome. A confirmation retry uses the same hold ID. Only a transition from a live hold generates a reference.
+If a confirm and release arrive together, the second request reads the first committed outcome. A confirmation retry uses the same hold ID. Only a transition from a live hold generates a reference. A separate cancellation operation releases a confirmed booking and clears its booking reference.
 
 ## Restore the screen
 
