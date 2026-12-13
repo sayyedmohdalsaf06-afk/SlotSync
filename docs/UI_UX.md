@@ -1,6 +1,6 @@
 # Booking a workshop
 
-**Design goal** · At every step, a student should know whether the seat is free, temporarily held or confirmed. The sketches below use one workshop and show times in UTC for consistency with the [API examples](API_DESIGN.md). The app will display local time with a timezone label.
+**Design goal** · At every step, a student should know whether the seat is free, temporarily held or confirmed. The sketches below illustrate the booking flow and use UTC for consistency with the [API examples](API_DESIGN.md). The interface formats dates and times for the user's browser locale.
 
 ## 1. Browse and sign in
 
@@ -76,7 +76,7 @@ Git for Beginners                   B12
 
 On hold · 02:00 left
 Confirm before 10:05 UTC.
-Once confirmed, the seat is final.
+A confirmed booking can be cancelled.
 
 [Confirm booking]        [Release seat]
 ```
@@ -96,7 +96,7 @@ Reference
 [Copy reference]          [My bookings]
 ```
 
-**My bookings** lists these receipts by confirmation time, newest first. When empty, show “You haven’t booked a workshop yet” and a Browse workshops link. If a confirmation response is lost, retry with the same hold ID. Never ask the student to reserve again while the result is unknown.
+**My bookings** lists these receipts by confirmation time, newest first, and lets users cancel a confirmed booking. When empty, show “You haven’t booked a workshop yet” and a Browse workshops link. If a confirmation response is lost, retry with the same hold ID. Never ask the student to reserve again while the result is unknown.
 
 ## Small screens and accessibility
 
