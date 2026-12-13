@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
+
 let loading: Promise<IdentityClient> | undefined;
 
 function loadGoogle(): Promise<IdentityClient> {
@@ -57,6 +57,10 @@ export function GoogleSignIn({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const [clientId, setClientId] = useState(import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() || "");
+  useEffect(() => {
+    if (!clientId) fetch("/public-config").then(r => r.ok ? r.json() : null).then(config => { if (config?.google_client_id) setClientId(config.google_client_id); }).catch(() => {});
+  }, [clientId]);
   const submit = useRef(signIn);
   useEffect(() => {
     submit.current = signIn;
@@ -88,7 +92,7 @@ export function GoogleSignIn({
       active = false;
       element.replaceChildren();
     };
-  }, []);
+  }, [clientId]);
   if (!clientId) return null;
   if (failed)
     return (
