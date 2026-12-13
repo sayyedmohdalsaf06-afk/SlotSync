@@ -68,7 +68,7 @@ erDiagram
 
 A signup challenge holds a name and password hash until the student verifies their email. A reset challenge points to an existing student. Replacing a code retires the previous row, even when it has already expired. Purge expired and consumed challenges promptly.
 
-A verified student has exactly one sign-in method in V1, either an Argon2id hash or Google's unique subject ID. A password reset increments the session version to invalidate existing tokens. See [account rules](LOW_LEVEL_DESIGN.md#account-rules) for checks the service must perform.
+A verified student has exactly one sign-in method, either an Argon2id hash or Google's unique subject ID. A password reset increments the session version to invalidate existing tokens. See [account rules](LOW_LEVEL_DESIGN.md#account-rules) for checks the service must perform.
 
 The separate `login_limits` table counts attempts in one-minute windows shared across workers. Its keys are keyed digests of the address or client IP. Expired buckets are removed on login. Demo limits are 10 attempts per address and 100 per IP per minute.
 
@@ -89,13 +89,13 @@ Use a short transaction at PostgreSQL's default Read Committed isolation level. 
 
 - **Hold.** Within this workshop, find elapsed holds for either this seat or this student. Lock those rows in ID order and mark them expired. Reject any remaining conflict. Insert a new hold using the workshop duration and commit before returning the deadline.
 - **Confirm.** Look up the exact reservation by ID and owner. If already confirmed, return its saved reference. Otherwise require a live hold. Set status, confirmation time and a new reference together. At the exact deadline the hold is already too late.
-- **Release.** Only the owner can release a live hold by its ID. Repeating an old release cannot change a later reservation. A confirmed seat stays booked in V1.
+- **Release.** Only the owner can release a live hold by its ID. Repeating an old release cannot change a later reservation. A confirmed booking is cancelled through the separate booking cancellation endpoint; the seat is then released.
 
 Two unique indexes cover held and confirmed rows. One protects each seat, the other limits each student to one place per workshop. If a competing insert hits either limit, roll back and report a conflict. The application enforces ownership, valid transitions and expiry. The schema alone cannot enforce those steps.
 
-## Checks for the first migration
+## Database checks
 
-Run the [reference SQL](schema.sql) in a disposable, empty PostgreSQL database. Try the following before wiring up the API.
+Run the [reference SQL](schema.sql) in a disposable, empty PostgreSQL database. The following checks can be used to verify the booking rules.
 
 1. Race 50 students for B12. Check for exactly one saved hold.
 2. Have the winner try B13 in the same workshop. Expect a conflict. B12 in another workshop should still work.
