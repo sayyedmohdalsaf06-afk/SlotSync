@@ -22,7 +22,7 @@ Implemented. Follow the [two-window walkthrough](../README.md#try-the-last-seat-
 | --- | --- | --- |
 | 4 | Create the React app and same-origin proxy. Connect sign-in, workshop details and available seats. | A student can choose B12 by keyboard. |
 | 5 | Add countdown, refresh recovery, release, confirmation and receipts. | B1 passes. A lost confirmation response produces one receipt after retry. |
-| 6 | Run the [demo](ROADMAP.md#two-window-demo) and reproduce it from a fresh checkout. | Record the test results and setup steps. Keep the concurrency check even if visual polish slips. |
+| 6 | Run the [demo](TESTING.md#two-window-demo) and reproduce it from a fresh checkout. | Record the test results and setup steps. Keep the concurrency check even if visual polish slips. |
 
 ## Batch 3 · Complete V1
 
@@ -37,5 +37,5 @@ Implemented for local testing. Before public release, verify SMTP delivery and G
 ## What could delay the release?
 
 - **Provider setup.** Development can run with a local inbox and test identities for ₹0. Real delivery may require a verified domain or a paid plan. Keep external integrations disabled until configured. Never enable test identities in production.
-- **Time pressure.** Keep the first demo small. Defer payments, live updates, caching and infrastructure automation to the [later roadmap](ROADMAP.md#after-v1).
+- **Time pressure.** Keep the first demo small. Defer payments, live updates, caching and infrastructure automation until after the first demo.
 - **Disagreement between UI and database.** Treat the saved reservation as authoritative. Reproduce the issue at the API before changing the countdown.
