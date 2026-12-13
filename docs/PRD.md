@@ -1,6 +1,6 @@
 # SlotSync · Product requirements
 
-**First release** · Draft for review · 12 December 2026
+**Product scope and booking requirements**
 
 ## Who needs this?
 
@@ -34,12 +34,12 @@ Imagine a Saturday workshop called *Git for Beginners*. Asha and Kabir both want
 
 A new student enters a name, email and password and confirms a six-digit code within five minutes. Returning students use their password directly. Google users sign in through Google without a SlotSync password or extra email code. Signing in never reserves a seat automatically.
 
-Forgot password sends a separate email code to eligible password accounts. After a reset, sign in again on every device. SMS and linking two methods to one account are outside V1. See the [account acceptance tests](TESTING.md#account-access).
+Forgot password sends a separate email code to eligible password accounts. After a reset, sign in again on every device. SMS and linking two methods to one account are not currently supported. See the [account acceptance tests](TESTING.md#account-access).
 
 ## Booking rules
 
 - **One claim per seat.** Within a workshop, a seat can have one active hold or one confirmed booking. Seat B12 at another workshop is independent.
-- **One place per student per workshop.** A student with a hold can release it to switch seats. A confirmed booking is final in this release.
+- **One place per student per workshop.** A student with a hold can release it to switch seats. A confirmed booking can be cancelled, after which its seat becomes available.
 - **Five minutes by default.** The hold starts when the server accepts it. The server checks the deadline when processing confirmation. At the deadline the hold has expired, even if the browser still shows time left. The duration is configurable.
 - **Only the holder can act.** Confirm and release both refer to a specific hold. An expired or released hold gives no rights over a later hold on the same seat.
 - **A retry is safe.** If the server saved a booking but the response never arrived, repeating the confirmation returns the original reference, even after the original deadline.
@@ -56,10 +56,10 @@ Forgot password sends a separate email code to eligible password accounts. After
 | 6 | Double-click confirm. Drop the response, restart the app and retry after the deadline. | The same booking reference comes back. The database contains one booking. |
 | 7 | From two tabs, request two seats in one workshop with the same account. Then book a different workshop. | That account gets only one seat in the first workshop. It can still book the second workshop. |
 
-## Scope to review
+## Scope
 
-The draft assumes **one seat per student per workshop** because a workshop place usually belongs to the person attending. Group bookings would require a separate decision about what happens when only some requested seats are free.
+SlotSync supports **one seat per student per workshop** because a workshop place usually belongs to the person attending. Group bookings would require a separate decision about what happens when only some requested seats are free.
 
-We’ll start with sample workshops loaded during setup. Organizer tools, payments, transfers and cancellation of confirmed bookings can wait. Releasing an unconfirmed hold is part of the first release.
+Sample workshops can be loaded during development. Confirmed bookings can be cancelled. Checkout is simulated; real payment processing, organizer tools, transfers and waiting lists are not implemented.
 
 [See the development plan](DEVELOPMENT_PLAN.md)
