@@ -167,7 +167,7 @@ scripts/         Operational and development utilities
 
 ## Documentation
 
-- [Product requirements](docs/PRD.md) and [roadmap](docs/ROADMAP.md)
+- [Product requirements](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md), [database design](docs/DATABASE_DESIGN.md), and [low-level design](docs/LOW_LEVEL_DESIGN.md)
 - [API design](docs/API_DESIGN.md) and [OpenAPI contract](docs/openapi.yaml)
 - [Testing](docs/TESTING.md) and [project structure](docs/PROJECT_STRUCTURE.md)
