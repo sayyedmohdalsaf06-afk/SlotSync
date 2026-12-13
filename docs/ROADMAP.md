@@ -34,7 +34,7 @@ Use PostgreSQL as the authority on who owns a seat. A page can be seconds out of
 
 ## After V1
 
-- **V2 · Improve the booking experience.** Explore live seat updates, cancellation, simulated payments and QR tickets. Add Docker, automated checks on GitHub and load tests. Use the measurements to decide whether caching would help.
+- **V2 · Completed for the demo.** Seat availability updates every three seconds. Students can cancel bookings, try simulated payments and open QR tickets. Docker, GitHub checks and a repeatable load test are included. The local test completed 100 reads across 10 clients, and exactly one of 50 students won the last seat in the concurrency test. Keep the current database reads and revisit caching when production traffic can be measured.
 - **V3 · Handle larger events.** Explore waiting lists, cloud deployment, monitoring and recovery from failures. Consider EventRelay for booking notifications.
 
 ## Learning checkpoint

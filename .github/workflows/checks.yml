@@ -39,7 +39,7 @@ jobs:
           cd backend
           uv run alembic upgrade head
           uv run python -m app.seed
-          uv run uvicorn app.main:create_app --factory --port 8123 &
+          .venv/bin/uvicorn app.main:create_app --factory --port 8123 &
           cd ../frontend
           npx playwright install --with-deps chromium
           npm run dev &

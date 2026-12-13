@@ -15,3 +15,6 @@ playwright-report/
 test-results/
 
 .local-inbox/
+
+# Local shortcut for the shared preview account
+/frontend/public/demo.html
