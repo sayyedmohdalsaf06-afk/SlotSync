@@ -62,4 +62,4 @@ The draft assumes **one seat per student per workshop** because a workshop place
 
 We’ll start with sample workshops loaded during setup. Organizer tools, payments, transfers and cancellation of confirmed bookings can wait. Releasing an unconfirmed hold is part of the first release.
 
-[See the build plan](ROADMAP.md)
+[See the development plan](DEVELOPMENT_PLAN.md)
