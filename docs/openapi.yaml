@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SlotSync
-  version: 1.0.0-draft
+  version: 2.0.0
   description: Proposed V1 contract. See API_DESIGN.md for deadlines, ownership and
     retry rules.
 servers:
@@ -700,6 +700,17 @@ paths:
                 $ref: '#/components/schemas/Error'
       security:
       - session: []
+  /bookings/{hold_id}:
+    delete:
+      summary: Cancel your confirmed booking and release the seat
+      parameters:
+        - name: hold_id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '204': {description: Seat released}
+        '404': {description: Booking unavailable}
 components:
   securitySchemes:
     session:

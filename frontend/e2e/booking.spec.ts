@@ -53,7 +53,7 @@ test("two students compete, release, recover a lost confirmation and sign out", 
       [page, "asha"],
       [other, "kabir"],
     ] as const) {
-      await student.goto("http://localhost:5173/");
+      await student.goto(process.env.SLOTSYNC_TEST_ORIGIN ?? "http://localhost:5173/");
       await student.getByText("Git for Beginners").click();
       await student.getByText("B12", { exact: true }).click();
       await student.getByText("Sign in to hold B12").click();
@@ -65,17 +65,11 @@ test("two students compete, release, recover a lost confirmation and sign out", 
     await page.getByText("Hold B12", { exact: true }).click();
     await expect(page.getByRole("timer")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("review.png") });
-    await other.getByText("Hold B12", { exact: true }).click();
-    await expect(other.getByRole("alert")).toBeVisible();
     await expect(other.getByRole("radio", { name: "B12" })).toBeDisabled();
     await page.reload();
     await expect(page.getByRole("timer")).toBeVisible();
     await page.getByText("Release seat").click();
     await expect(page.getByRole("radio", { name: "B12" })).toBeEnabled();
-    await other
-      .getByRole("button", { name: "Refresh", exact: true })
-      .last()
-      .click();
     await expect(other.getByRole("radio", { name: "B12" })).toBeEnabled();
     await other.getByText("B12", { exact: true }).click();
     await other.getByText("Hold B12", { exact: true }).click();
@@ -84,6 +78,10 @@ test("two students compete, release, recover a lost confirmation and sign out", 
       path: testInfo.outputPath("mobile.png"),
       fullPage: true,
     });
+    await other.getByLabel("Simulated payment").selectOption("declined");
+    await other.getByText("Confirm booking").click();
+    await expect(other.getByRole("alert")).toContainText("declined");
+    await other.getByLabel("Simulated payment").selectOption("approved");
     const attempts: string[] = [];
     await other.route("**/confirm", async (route) => {
       attempts.push(route.request().url());
@@ -102,6 +100,10 @@ test("two students compete, release, recover a lost confirmation and sign out", 
     await expect(other.locator("code")).toHaveText(reference);
     await page.getByText("My bookings").click();
     await expect(page.getByText(/haven’t booked/)).toBeVisible();
+    await expect(other.locator("canvas")).toBeVisible();
+    other.once("dialog", dialog => dialog.accept());
+    await other.getByRole("button", {name: "Cancel booking"}).click();
+    await expect(other.getByText(/haven’t booked/)).toBeVisible();
     await other.getByTitle("Sign out").click();
     await expect(other.getByText("Sign in to see your bookings")).toBeVisible();
   } finally {

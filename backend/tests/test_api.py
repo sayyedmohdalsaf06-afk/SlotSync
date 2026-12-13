@@ -163,7 +163,7 @@ def test_last_seat(app, db, settings):
 def test_contract(app, asha):
     spec = yaml.safe_load(Path("../docs/openapi.yaml").read_text())
     paths = app.openapi()["paths"]
-    assert len(paths) == len(spec["paths"]) == 15
+    assert len(paths) == len(spec["paths"]) == 16
     for route, methods in paths.items():
         assert methods.keys() == spec["paths"][route.removeprefix("/api/v1")].keys()
 
@@ -237,3 +237,13 @@ def test_catalog_counts_available_seats(asha, db):
     second = path(hold(asha))
     assert asha.post(second + "/confirm").status_code == 200
     assert count() == 11
+
+
+def test_cancel_then_rebook(asha, kabir):
+    held = hold(asha).json()["hold_id"]
+    assert asha.post(f"holds/{held}/confirm").status_code == 200
+    assert kabir.delete(f"bookings/{held}").status_code == 404
+    assert asha.delete(f"bookings/{held}").status_code == 204
+    assert asha.delete(f"bookings/{held}").status_code == 204
+    assert asha.get("me/bookings").json() == []
+    assert hold(kabir).is_success

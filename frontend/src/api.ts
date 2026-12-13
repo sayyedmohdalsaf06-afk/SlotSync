@@ -89,6 +89,7 @@ export const api = {
   reserve: (id: number, label: string) =>
     request<Hold>("workshops/" + id + "/holds", "POST", { seat_label: label }),
   release: (id: string) => request<void>("holds/" + id, "DELETE"),
+  cancel: (id: string) => request<void>("bookings/" + id, "DELETE"),
   async confirm(id: string) {
     const send = () => request<Booking>("holds/" + id + "/confirm", "POST");
     try {

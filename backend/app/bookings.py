@@ -232,3 +232,20 @@ def bookings(student: Student, db: DB) -> list[Booking]:
             .mappings()
             .all()
         )
+
+
+@router.delete("/bookings/{hold_id}", status_code=204)
+def cancel_booking(hold_id: UUID, student: Student, db: DB):
+    with db.begin() as conn:
+        row = locked_hold(conn, student.id, hold_id)
+        if row.status == "released":
+            return
+        if row.status != "confirmed":
+            raise missing()
+        conn.execute(
+            text("""
+            UPDATE reservations SET status='released',confirmed_at=NULL,booking_ref=NULL
+            WHERE id=:id
+            """),
+            {"id": hold_id},
+        )

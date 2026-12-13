@@ -801,3 +801,17 @@ dialog {
     justify-content: center;
   }
 }
+
+.heading {
+  background: #193f38;
+  color: #fffaf1;
+  padding: clamp(24px, 4vw, 56px);
+  border-radius: 24px;
+  gap: 24px;
+}
+.heading p { color: #d9e9dd; }
+.heading .search { background: white; color: var(--ink); max-width: 100%; }
+.card { box-shadow: 0 4px 16px rgb(32 48 40 / 6%); }
+.stub canvas { display: block; margin: 16px auto; }
+.checkout { display: grid; gap: 6px; margin: 16px 0; }
+.checkout select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; }

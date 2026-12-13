@@ -30,7 +30,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
             if engine is None:
                 app.state.engine.dispose()
 
-    app = FastAPI(title="SlotSync", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(title="SlotSync", version="2.0.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.engine = engine or create_engine(
         settings.database_url, pool_pre_ping=True, hide_parameters=True

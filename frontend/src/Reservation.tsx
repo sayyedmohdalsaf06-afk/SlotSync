@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, RefreshCw, Timer, Ticket, ArrowLeft } from "lucide-react";
 import { type Booking, type Hold, type Snapshot, api } from "./api";
+import { QRCodeCanvas } from "qrcode.react";
 import { Meta } from "./Catalog";
 import { Art, design } from "./Art";
 
@@ -8,7 +9,7 @@ export type Action = (
   name: string,
   operation: () => Promise<unknown>,
 ) => Promise<void>;
-export function Receipt({ booking: b }: { booking: Booking }) {
+export function Receipt({ booking: b, run, busy }: { booking: Booking; run: Action; busy: string }) {
   const [copy, setCopy] = useState("Copy reference");
   return (
     <section className="panel receipt">
@@ -20,6 +21,7 @@ export function Receipt({ booking: b }: { booking: Booking }) {
       <Meta event={b} />
       <div className="stub">
         <b>Seat {b.seat_label}</b>
+        <QRCodeCanvas value={b.booking_ref} marginSize={4} title="Ticket QR code containing your booking reference" />
         <p>Booking reference</p>
         <code>{b.booking_ref}</code>
         <button
@@ -36,6 +38,9 @@ export function Receipt({ booking: b }: { booking: Booking }) {
           {copy}
         </button>
       </div>
+      <button className="outline" disabled={!!busy} onClick={() => {
+        if (window.confirm("Cancel this booking and release your seat?")) void run("cancel", () => api.cancel(b.hold_id));
+      }}>Cancel booking</button>
     </section>
   );
 }
@@ -53,6 +58,8 @@ function Review({
   run: Action;
   expire: () => void;
 }) {
+  const [payment, setPayment] = useState("approved");
+  const [declined, setDeclined] = useState(false);
   const end =
     received + Date.parse(hold.expires_at) - Date.parse(hold.server_time);
   const [now, setNow] = useState(() => performance.now());
@@ -84,12 +91,19 @@ function Review({
           : (left <= 60 ? "One minute or less left. " : "") +
             "Confirm before " +
             new Date(hold.expires_at).toLocaleTimeString() +
-            ". Once confirmed, your seat is final."}
+            "."}
       </p>
+      <label className="checkout">Simulated payment
+        <select value={payment} onChange={e => { setPayment(e.target.value); setDeclined(false); }}>
+          <option value="approved">Demo card · approve payment</option>
+          <option value="declined">Demo card · decline payment</option>
+        </select>
+      </label>
+      {declined && <p role="alert">Demo payment declined. Choose the approved demo card to retry.</p>}
       <button
         className="primary"
         disabled={!left || !!busy}
-        onClick={() => run("confirm", () => api.confirm(hold.hold_id))}
+        onClick={() => payment === "declined" ? setDeclined(true) : run("confirm", () => api.confirm(hold.hold_id))}
       >
         {busy === "confirm" ? "Confirming…" : "Confirm booking"}
       </button>
@@ -173,7 +187,7 @@ export function Reservation({
         <aside>
           {receipt ? (
             <>
-              <Receipt booking={receipt} />
+              <Receipt booking={receipt} run={run} busy={busy} />
               <a href="#/bookings" className="primary">
                 My bookings
               </a>
@@ -243,7 +257,7 @@ export function Reservation({
   );
 }
 
-export function History({ data }: { data: Snapshot }) {
+export function History({ data, run, busy }: { data: Snapshot; run: Action; busy: string }) {
   return (
     <>
       <h1>My bookings</h1>
@@ -260,7 +274,7 @@ export function History({ data }: { data: Snapshot }) {
           </a>
         ))}
         {data.bookings.map((b) => (
-          <Receipt key={b.hold_id} booking={b} />
+          <Receipt key={b.hold_id} booking={b} run={run} busy={busy} />
         ))}
       </div>
       {!data.bookings.length && !data.holds.length && (

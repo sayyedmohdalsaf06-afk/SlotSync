@@ -60,13 +60,13 @@ function App() {
     const refresh = () => {
       if (!writing.current && !document.hidden && !modal) void load();
     };
-    const interval = setInterval(refresh, 30000);
+    const interval = setInterval(refresh, id ? 3000 : 30000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [load, route, modal, revision]);
+  }, [id, load, route, modal, revision]);
   const run: Action = async (name, operation) => {
     if (writing.current) return;
     writing.current = true;
@@ -165,7 +165,7 @@ function App() {
           <p role="status">Loading workshops…</p>
         ) : history ? (
           account ? (
-            <History data={data} />
+            <History data={data} run={run} busy={busy} />
           ) : (
             <div className="empty">
               <Ticket />

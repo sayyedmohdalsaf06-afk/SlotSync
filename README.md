@@ -2,7 +2,7 @@
 
 SlotSync is a seat reservation app for college workshops. The backend lets students sign in, hold a seat for up to five minutes and confirm it. A hold expires automatically if the student walks away.
 
-**Batch 3 · V1 ready for local testing.** Browse six workshops, reserve a seat and find your receipt in My bookings. Use a demo account immediately, or configure email signup, password recovery and Google Sign-In below.
+**V2 demo.** Browse six workshops, reserve a seat and find your receipt in My bookings. Use a demo account immediately, or configure email signup, password recovery and Google Sign-In below.
 
 ![SlotSync workshop catalog](docs/screens/catalog.png)
 
@@ -93,7 +93,7 @@ uv run ruff check .
 uv run ruff format --check .
 ```
 
-The server's `/openapi.json` describes the running endpoints. The [V1 contract](docs/openapi.yaml) lists all 15 operations.
+The server's `/openapi.json` describes the running endpoints. The [V1 contract](docs/openapi.yaml) lists all 16 operations.
 
 ## Project notes
 
@@ -110,3 +110,23 @@ The server's `/openapi.json` describes the running endpoints. The [V1 contract](
 1. [Development plan](docs/DEVELOPMENT_PLAN.md) · Three batches from a clean database to a tested release.
 2. [Project structure](docs/PROJECT_STRUCTURE.md) · Where each feature belongs and how to review changes.
 3. [Test plan](docs/TESTING.md) · Account checks, booking races and the two-browser demo.
+
+## V2 in three phases
+
+1. **Browse and book.** The workshop catalog has an updated desktop and mobile layout. Open workshop pages check seat availability every three seconds. Cancel a confirmed booking from its receipt to make the seat available again.
+2. **Checkout and tickets.** On the hold review screen, select an approved or declined demo card. A decline leaves the hold active until its original deadline. Confirmation produces a QR code containing the booking reference. This checkout simulates payment locally.
+3. **Run and verify.** GitHub Actions checks the backend, frontend, and browser flows. To run the read load test against a seeded instance, use `python scripts/load_test.py http://localhost:3000 --clients 10 --requests 100`. It reports throughput and the time within which 95% of requests finished.
+
+### Run the V2 demo with Docker
+
+From the repository root, use the same terminal for these commands. Save the generated database and session credentials privately if you plan to reuse the database volume.
+
+```sh
+export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+export JWT_SECRET="$(openssl rand -hex 32)"
+export SEED_PASSWORD="$(openssl rand -hex 12)"
+docker compose up --build -d
+docker compose exec -e SEED_PASSWORD app uv run --no-dev python -m app.seed
+```
+
+Open http://localhost:3000 and sign in as `asha@example.org` with the seed password. Use `docker compose stop` to stop the demo and keep its database.

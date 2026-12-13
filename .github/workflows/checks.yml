@@ -1,0 +1,47 @@
+name: SlotSync checks
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-password
+          POSTGRES_DB: slotsync_test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:local-ci-password@localhost/slotsync
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:local-ci-password@localhost/slotsync_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.12 && uv run ruff check . && uv run pytest -q
+        working-directory: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run lint && npm run build
+        working-directory: frontend
+      - name: Test booking flows in Chromium
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:local-ci-password@localhost/slotsync_test
+          JWT_SECRET: ci-only-session-key-for-disposable-database
+          OTP_SECRET: ci-only-mail-key-for-disposable-database
+          SEED_PASSWORD: demo-ci-password
+          APP_ORIGIN: http://localhost:5173
+          MAIL_MODE: local
+          LOCAL_INBOX: /tmp/slotsync-inbox
+          SLOTSYNC_TEST_INBOX: /tmp/slotsync-inbox
+          VITE_GOOGLE_CLIENT_ID: mock.apps.googleusercontent.com
+        run: |
+          cd backend
+          uv run alembic upgrade head
+          uv run python -m app.seed
+          uv run uvicorn app.main:create_app --factory --port 8123 &
+          cd ../frontend
+          npx playwright install --with-deps chromium
+          npm run dev &
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:5173/api/v1/workshops >/dev/null
+          npm run test:e2e
