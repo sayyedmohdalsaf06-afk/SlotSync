@@ -6,7 +6,7 @@ The demo uses seeded accounts and one workshop. Batch 3 adds self-service signup
 
 ## Batch 1 · Get the booking rules running
 
-Implemented for local testing. See the [setup and demo](../README.md#run-locally).
+Implemented for local testing. See the [setup and demo](../README.md#run-locally-without-docker).
 
 | Order | Work | Exit check |
 | --- | --- | --- |
@@ -16,7 +16,7 @@ Implemented for local testing. See the [setup and demo](../README.md#run-locally
 
 ## Batch 2 · Put the demo in two browsers
 
-Implemented. Follow the [two-window walkthrough](../README.md#try-the-last-seat-race).
+Implemented. Follow the [two-window walkthrough](TESTING.md#two-window-demo).
 
 | Order | Work | Exit check |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Implemented. Follow the [two-window walkthrough](../README.md#try-the-last-seat-
 
 ## Batch 3 · Complete V1
 
-Implemented for local testing. Before public release, verify SMTP delivery and Google sign-in with real test accounts on the deployment origin. See [account setup](../README.md#configure-account-access).
+Implemented for local testing. Before public release, verify SMTP delivery and Google sign-in with real test accounts on the deployment origin. See [account setup](../README.md#optional-account-configuration).
 
 | Order | Work | Exit check |
 | --- | --- | --- |
