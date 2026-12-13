@@ -130,3 +130,19 @@ docker compose exec -e SEED_PASSWORD app uv run --no-dev python -m app.seed
 ```
 
 Open http://localhost:3000 and sign in as `asha@example.org` with the seed password. Use `docker compose stop` to stop the demo and keep its database.
+
+## Public HTTPS launch
+
+The launch configuration runs on a Docker host with persistent storage. Point the public hostname at that server, allow inbound TCP ports 80 and 443, and register the exact HTTPS origin in the Google web client's authorized JavaScript origins.
+
+In a private root `.env` on that server, set `PUBLIC_HOST` (hostname only), `GOOGLE_CLIENT_ID`, `MAIL_FROM`, `SMTP_HOST`, and your provider's SMTP credentials. The default is STARTTLS on port 587. Set `SMTP_SECURITY=ssl` and `SMTP_PORT=465` for implicit TLS. Generate independent values with `openssl rand -hex 32` for each of `POSTGRES_PASSWORD`, `JWT_SECRET`, and `OTP_SECRET`. Keep those values across restarts.
+
+Use Docker Compose 2.24.4 or later. Start with a separate project name to keep the production database independent of the demo.
+
+```sh
+docker compose -p slotsync-live -f compose.yaml -f compose.launch.yaml up -d --build
+```
+
+Caddy obtains the HTTPS certificate. PostgreSQL stores bookings in a named volume. Populate the workshop and seat inventory for the launch event before testing booking. The development seed creates synthetic accounts and sample workshops.
+
+Verify signup and password recovery with a real inbox, then sign in with a separate Google test account. Confirm a seat, sign out, sign back in, and check the same booking reference. Repeat the receipt check after restarting the app.

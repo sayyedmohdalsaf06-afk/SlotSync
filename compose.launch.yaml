@@ -1,0 +1,33 @@
+services:
+  db:
+    restart: unless-stopped
+  app:
+    restart: unless-stopped
+    build:
+      context: .
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set the Google web client ID}
+    ports: !reset []
+    environment:
+      APP_ORIGIN: https://${PUBLIC_HOST:?Set the public hostname}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      MAIL_MODE: smtp
+      OTP_SECRET: ${OTP_SECRET:?Set a separate code signing key}
+      MAIL_FROM: ${MAIL_FROM:?Set a verified sender address}
+      SMTP_HOST: ${SMTP_HOST:?Set the mail provider host}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+volumes:
+  certificates: {}

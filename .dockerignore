@@ -6,3 +6,5 @@
 **/dist
 **/__pycache__
 **/test-results
+
+frontend/public/demo.html
