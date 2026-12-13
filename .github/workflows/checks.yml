@@ -45,3 +45,18 @@ jobs:
           npm run dev &
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://localhost:5173/api/v1/workshops >/dev/null
           npm run test:e2e
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: disposable-ci-db
+      JWT_SECRET: disposable-ci-session-secret-for-smoke-test
+      SEED_PASSWORD: demo-ci-password
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start and seed the Docker demo
+        run: |
+          docker compose up --build -d
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:3000/api/v1/workshops
+          docker compose exec -T -e SEED_PASSWORD app uv run --no-dev python -m app.seed
+          curl -fsS http://localhost:3000/api/v1/workshops | jq -e 'length == 6'
+          curl -fsS http://localhost:3000/ | grep -F SlotSync
